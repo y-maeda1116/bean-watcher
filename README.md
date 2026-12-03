@@ -76,7 +76,7 @@ git push
 ## 仕組み
 - **record** ワークフロー（手動）: `./bean-watcher record <action>` を実行し `data/data.json` を更新・コミット。残量の袋換算・予測日数なども計算して `summary` に保存。
 - **notify** ワークフロー（cron `0 23 * * *` = JST 8時）: `./bean-watcher notify` がレベルを計算。前回通知レベルより厳しい方向への変化があれば Discord 通知し `notify_state` と `summary` をコミット。
-- **pages** ワークフロー（`data/**` または `web/**` の push で発火）: `web/` と `data/data.json`・`data/config.json` を GitHub Pages にデプロイ。
+- **pages** ワークフロー（`data/**` または `web/**` の push、および **notify / record の正常完了時**（`workflow_run`）に発火。bot（GITHUB_TOKEN）の push は push トリガーを起動しないため）: `web/` と `data/data.json`・`data/config.json` を GitHub Pages にデプロイ。
 - **ci** ワークフロー（push/PR、Go 変更時）: `go vet` と `go test` を実行。
 
 ## コスト

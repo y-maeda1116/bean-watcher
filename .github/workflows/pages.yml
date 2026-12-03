@@ -6,6 +6,12 @@ on:
     paths:
       - "data/**"
       - "web/**"
+  # GITHUB_TOKEN による push は push トリガーを起動しないため、
+  # notify / record が data.json を更新した後はこちらで再デプロイする
+  workflow_run:
+    workflows: [notify, record]
+    types: [completed]
+    branches: [main]
   workflow_dispatch:
 
 permissions:
@@ -19,6 +25,7 @@ concurrency:
 
 jobs:
   deploy:
+    if: github.event_name != 'workflow_run' || github.event.workflow_run.conclusion == 'success'
     runs-on: ubuntu-latest
     environment:
       name: github-pages
