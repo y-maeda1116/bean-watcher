@@ -89,3 +89,22 @@ func TestMaintenanceLevel(t *testing.T) {
 		})
 	}
 }
+
+// avg_window_days が 0（config.json に項目が無いときも 0）や負でも、窓は今日 1 日として平均する。
+// 以前は 0 で割り、今日 1 杯で +Inf → 豆が十分あっても CRITICAL になっていた。
+func TestBeansLevelWindowBelowOne(t *testing.T) {
+	for _, w := range []int{0, -3} {
+		cfg := baseConfig()
+		cfg.AvgWindowDays = w
+		d := model.Data{
+			Beans: model.Beans{RemainingGrams: 1000},
+			Usage: model.Usage{DailyRecords: []model.DailyRecord{{Date: "2026-06-21", Cups: 2}}},
+		}
+		if got := AvgCupsPerDay(d, cfg, "2026-06-21"); got != 2 {
+			t.Errorf("window=%d: AvgCupsPerDay = %v, want 2", w, got)
+		}
+		if got := Beans(d, cfg, "2026-06-21"); got != BeanOK {
+			t.Errorf("window=%d: Beans = %q, want OK", w, got)
+		}
+	}
+}

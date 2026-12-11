@@ -53,7 +53,9 @@ func AvgCupsPerDay(d model.Data, cfg model.Config, today string) float64 {
 	if !hasData {
 		return cfg.FallbackCupsPerDay
 	}
-	return float64(total) / float64(cfg.AvgWindowDays)
+	// 窓に入る日数で割る。WindowStart は 1 未満を 1 日として扱うので、ここも合わせる
+	// （avg_window_days が 0 や未設定のとき、0 で割って +Inf/NaN にならないように）
+	return float64(total) / float64(max(cfg.AvgWindowDays, 1))
 }
 
 // Maintenance は前回掃除基準点としきい値からレベル(OK/DUE)を返す。
