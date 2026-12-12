@@ -105,3 +105,26 @@ func TestBuildMessageIncludesMaintenance(t *testing.T) {
 		t.Errorf("message should mention descaling: %q", msg)
 	}
 }
+
+// 前回が未設定（空）で今回が OK のとき（初めて手入れを記録した直後など）は通知しない。
+// DUE になったときは、前回が未設定でも通知する。
+func TestDiffMaintenanceOnlyWhenDue(t *testing.T) {
+	cases := []struct {
+		prev, cur string
+		want      bool
+	}{
+		{"", "OK", false},
+		{"", "DUE", true},
+		{"OK", "DUE", true},
+		{"DUE", "DUE", false},
+		{"DUE", "OK", false},
+		{"OK", "OK", false},
+		{"OK", "", false},
+	}
+	for _, c := range cases {
+		diff := ComputeDiff(model.NotifyState{Descaling: c.prev, Grinder: c.prev}, Levels{Beans: "OK", Descaling: c.cur, Grinder: c.cur})
+		if diff.Descaling != c.want || diff.Grinder != c.want {
+			t.Errorf("prev=%q cur=%q: got descaling=%v grinder=%v, want %v", c.prev, c.cur, diff.Descaling, diff.Grinder, c.want)
+		}
+	}
+}
