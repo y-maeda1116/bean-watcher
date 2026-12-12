@@ -27,10 +27,6 @@ var beanOrder = map[string]int{
 	level.BeanOK: 0, level.BeanLOW: 1, level.BeanCRITICAL: 2,
 }
 
-var maintOrder = map[string]int{
-	level.MaintOK: 0, level.MaintDUE: 1, "": -1, // 空は未設定で最も低い（変化させない）
-}
-
 // CurrentLevels は data と config から現在の3レベルを計算する。
 func CurrentLevels(d model.Data, cfg model.Config, today string) Levels {
 	return Levels{
@@ -57,11 +53,11 @@ func orderUp(order map[string]int, prev, cur string) bool {
 	return order[cur] > order[prev]
 }
 
+// maintChange は手入れが DUE になったときだけ true を返す。
+// OK や未設定（空）では通知しない。前回が未設定（空）で今回が OK のとき
+// （初めて手入れを記録した直後など）に「掃除の目安です」と通知しないため。
 func maintChange(prev, cur string) bool {
-	if cur == "" {
-		return false
-	}
-	return maintOrder[cur] > maintOrder[prev]
+	return cur == level.MaintDUE && prev != level.MaintDUE
 }
 
 // BuildMessage は変化した項目から Discord 送信用メッセージを構築する。
