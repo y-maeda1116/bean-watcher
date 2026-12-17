@@ -51,17 +51,23 @@ func runRecord(args []string) {
 	case "pour":
 		fs := flag.NewFlagSet("pour", flag.ExitOnError)
 		cups := fs.Int("cups", 1, "number of cups")
-		fs.Parse(args[1:])
+		if perr := fs.Parse(args[1:]); perr != nil {
+			log.Fatalf("parse flags: %v", perr)
+		}
 		d, err = record.PourCoffee(d, cfg, today, *cups)
 	case "clean":
 		fs := flag.NewFlagSet("clean", flag.ExitOnError)
 		target := fs.String("target", "", "descaling|grinder")
-		fs.Parse(args[1:])
+		if perr := fs.Parse(args[1:]); perr != nil {
+			log.Fatalf("parse flags: %v", perr)
+		}
 		d, err = record.Clean(d, today, *target)
 	case "buy":
 		fs := flag.NewFlagSet("buy", flag.ExitOnError)
 		bags := fs.Int("bags", 0, "number of bags purchased")
-		fs.Parse(args[1:])
+		if perr := fs.Parse(args[1:]); perr != nil {
+			log.Fatalf("parse flags: %v", perr)
+		}
 		if *bags <= 0 {
 			log.Fatalf("invalid bags: must be positive, got %d", *bags)
 		}
