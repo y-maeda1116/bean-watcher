@@ -38,7 +38,7 @@ func SaveData(path string, d model.Data) error {
 }
 
 func readJSON(path string, v any) error {
-	raw, err := os.ReadFile(path)
+	raw, err := os.ReadFile(path) //nolint:gosec // G304: 読むのは起動時に指定したデータファイル
 	if err != nil {
 		return err
 	}
@@ -46,7 +46,7 @@ func readJSON(path string, v any) error {
 }
 
 func writeJSON(path string, v any) error {
-	if err := os.MkdirAll(filepath.Dir(path), 0o755); err != nil {
+	if err := os.MkdirAll(filepath.Dir(path), 0o750); err != nil {
 		return err
 	}
 	raw, err := json.MarshalIndent(v, "", "  ")
@@ -54,5 +54,5 @@ func writeJSON(path string, v any) error {
 		return err
 	}
 	raw = append(raw, '\n')
-	return os.WriteFile(path, raw, 0o644)
+	return os.WriteFile(path, raw, 0o644) //nolint:gosec // G306: data.json は CI がコミットし GitHub Pages で配信するため 0644 が必要
 }
